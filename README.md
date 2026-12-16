@@ -15,6 +15,11 @@ All chances are 0 by default, so **set them after installing**.
 
 Gold, flasks and quest items are never touched. Scarabs and map fragments are not included.
 
+## Next steps
+
+- Look into fragments and map fragments.
+- Cover anything else that can stack (e.g. resonators, scarabs).
+
 ## Manual install
 
 Extract the release ZIP into `Mods/Binaries/fullstackdrops/` and restart the server.
