@@ -1,0 +1,11 @@
+{
+  "id": "fullstackdrops",
+  "name": "Full Stack Drops",
+  "description": "Each dropped currency or divination card has a configurable chance to be a full stack.",
+  "author": "amx2142",
+  "version": "1.0.0",
+  "compatibleClientVersions": ["0.8.0-beta"],
+  "kind": "feature",
+  "depends": [],
+  "enabled": true
+}

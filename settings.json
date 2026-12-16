@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "settings": {
+    "allCurrency": {
+      "type": "number", "default": 0, "min": 0, "max": 100, "step": 1,
+      "label": "All currency (%)", "description": "Chance in % that each dropped currency of ANY kind is a full stack. Overridden per item below."
+    },
+    "allCards": {
+      "type": "number", "default": 0, "min": 0, "max": 100, "step": 1,
+      "label": "All divination cards (%)", "description": "Chance in % that each dropped divination card of ANY kind is a full stack. Overridden per item below."
+    },
+    "items": {
+      "type": "map",
+      "label": "Per-item override (%)",
+      "description": "Currency or card name (or metadata ID) -> chance in %. Wins over the two settings above; 0 means never for that item.",
+      "default": {},
+      "maxItems": 200,
+      "value": { "type": "number", "min": 0, "max": 100 }
+    }
+  }
+}
