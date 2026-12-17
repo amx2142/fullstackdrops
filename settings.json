@@ -1,21 +1,321 @@
 {
-  "version": 1,
+  "version": 3,
   "settings": {
-    "allCurrency": {
-      "type": "number", "default": 0, "min": 0, "max": 100, "step": 1,
-      "label": "All currency (%)", "description": "Chance in % that each dropped currency of ANY kind is a full stack. Overridden per item below."
+    "currency": {
+      "type": "group",
+      "label": "Currency",
+      "description": "Stackable currency: orbs, scrolls, shards, essences, fossils, omens and so on.",
+      "settings": {
+        "chance": {
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Chance (%)",
+          "description": "Chance in % that each dropped currency gets the stack size below. 0 = off (untouched)."
+        },
+        "mode": {
+          "type": "choice",
+          "default": "full",
+          "label": "Stack size",
+          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack.",
+          "options": [
+            {
+              "value": "full",
+              "label": "Full stack"
+            },
+            {
+              "value": "fixed",
+              "label": "Fixed amount"
+            },
+            {
+              "value": "random",
+              "label": "Random between min and max"
+            }
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "default": 10,
+          "min": 1,
+          "max": 100000,
+          "when": {
+            "mode": "fixed"
+          },
+          "label": "Fixed amount",
+          "description": "Exact stack size. Items that stack less than this get their max stack."
+        },
+        "range": {
+          "type": "range",
+          "of": "integer",
+          "default": [
+            1,
+            100000
+          ],
+          "min": 1,
+          "max": 100000,
+          "when": {
+            "mode": "random"
+          },
+          "label": "Random min / max",
+          "description": "Random stack size between these two. A max above an item's max stack just means its max stack (e.g. 20 for a Chaos Orb)."
+        }
+      }
     },
-    "allCards": {
-      "type": "number", "default": 0, "min": 0, "max": 100, "step": 1,
-      "label": "All divination cards (%)", "description": "Chance in % that each dropped divination card of ANY kind is a full stack. Overridden per item below."
+    "cards": {
+      "type": "group",
+      "label": "Divination cards",
+      "description": "Divination cards.",
+      "settings": {
+        "chance": {
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Chance (%)",
+          "description": "Chance in % that each dropped divination card gets the stack size below. 0 = off (untouched)."
+        },
+        "mode": {
+          "type": "choice",
+          "default": "full",
+          "label": "Stack size",
+          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack.",
+          "options": [
+            {
+              "value": "full",
+              "label": "Full stack"
+            },
+            {
+              "value": "fixed",
+              "label": "Fixed amount"
+            },
+            {
+              "value": "random",
+              "label": "Random between min and max"
+            }
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "default": 10,
+          "min": 1,
+          "max": 100000,
+          "when": {
+            "mode": "fixed"
+          },
+          "label": "Fixed amount",
+          "description": "Exact stack size. Items that stack less than this get their max stack."
+        },
+        "range": {
+          "type": "range",
+          "of": "integer",
+          "default": [
+            1,
+            100000
+          ],
+          "min": 1,
+          "max": 100000,
+          "when": {
+            "mode": "random"
+          },
+          "label": "Random min / max",
+          "description": "Random stack size between these two. A max above an item's max stack just means its max stack (e.g. 20 for a Chaos Orb)."
+        }
+      }
+    },
+    "fragments": {
+      "type": "group",
+      "label": "Fragments",
+      "description": "Covers: scarabs; Delirium orbs and Simulacrum splinters; Breach splinters, blessings and breachstones; Legion splinters, emblems and enshrouding crystals.",
+      "settings": {
+        "chance": {
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Chance (%)",
+          "description": "Chance in % that each dropped scarab, Delirium, Breach or Legion item gets the stack size below. 0 = off (untouched)."
+        },
+        "mode": {
+          "type": "choice",
+          "default": "full",
+          "label": "Stack size",
+          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack.",
+          "options": [
+            {
+              "value": "full",
+              "label": "Full stack"
+            },
+            {
+              "value": "fixed",
+              "label": "Fixed amount"
+            },
+            {
+              "value": "random",
+              "label": "Random between min and max"
+            }
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "default": 10,
+          "min": 1,
+          "max": 100000,
+          "when": {
+            "mode": "fixed"
+          },
+          "label": "Fixed amount",
+          "description": "Exact stack size. Items that stack less than this get their max stack."
+        },
+        "range": {
+          "type": "range",
+          "of": "integer",
+          "default": [
+            1,
+            100000
+          ],
+          "min": 1,
+          "max": 100000,
+          "when": {
+            "mode": "random"
+          },
+          "label": "Random min / max",
+          "description": "Random stack size between these two. A max above an item's max stack just means its max stack (e.g. 20 for a Chaos Orb)."
+        }
+      }
+    },
+    "mapfragments": {
+      "type": "group",
+      "label": "Map fragments",
+      "description": "Covers: map fragments and keys (Vaal, Shaper, Elder, Sirus, Maven and uber boss fragments, Allflame embers, Zorath's eyes, echoes, ...). Scarabs, Breach, Legion and Delirium are in Fragments.",
+      "settings": {
+        "chance": {
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Chance (%)",
+          "description": "Chance in % that each dropped map fragment gets the stack size below. 0 = off (untouched)."
+        },
+        "mode": {
+          "type": "choice",
+          "default": "full",
+          "label": "Stack size",
+          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack.",
+          "options": [
+            {
+              "value": "full",
+              "label": "Full stack"
+            },
+            {
+              "value": "fixed",
+              "label": "Fixed amount"
+            },
+            {
+              "value": "random",
+              "label": "Random between min and max"
+            }
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "default": 10,
+          "min": 1,
+          "max": 100000,
+          "when": {
+            "mode": "fixed"
+          },
+          "label": "Fixed amount",
+          "description": "Exact stack size. Items that stack less than this get their max stack."
+        },
+        "range": {
+          "type": "range",
+          "of": "integer",
+          "default": [
+            1,
+            100000
+          ],
+          "min": 1,
+          "max": 100000,
+          "when": {
+            "mode": "random"
+          },
+          "label": "Random min / max",
+          "description": "Random stack size between these two. A max above an item's max stack just means its max stack (e.g. 20 for a Chaos Orb)."
+        }
+      }
+    },
+    "gold": {
+      "type": "group",
+      "label": "Gold",
+      "description": "Set how much gold a gold drop gives, instead of the amount the area would give.",
+      "settings": {
+        "chance": {
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Chance (%)",
+          "description": "Chance in % that each gold drop is replaced by the amount below. 0 = off (untouched)."
+        },
+        "mode": {
+          "type": "choice",
+          "default": "fixed",
+          "label": "Amount",
+          "description": "Fixed = an exact amount. Random = a random amount between a min and a max.",
+          "options": [
+            {
+              "value": "fixed",
+              "label": "Fixed amount"
+            },
+            {
+              "value": "random",
+              "label": "Random between min and max"
+            }
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "default": 10000,
+          "min": 1,
+          "max": 2000000000,
+          "when": {
+            "mode": "fixed"
+          },
+          "label": "Gold amount",
+          "description": "Exact gold per drop."
+        },
+        "range": {
+          "type": "range",
+          "of": "integer",
+          "default": [
+            5000,
+            50000
+          ],
+          "min": 1,
+          "max": 2000000000,
+          "when": {
+            "mode": "random"
+          },
+          "label": "Gold min / max",
+          "description": "Random gold per drop between these two."
+        }
+      }
     },
     "items": {
       "type": "map",
-      "label": "Per-item override (%)",
-      "description": "Currency or card name (or metadata ID) -> chance in %. Wins over the two settings above; 0 means never for that item.",
+      "label": "Per-item override",
+      "description": "Item name (or metadata ID) -> rule, written as: chance [mode] [amount]. Examples: '50' (50% full stack), '100 fixed 10', '30 random 5-15', '0' (never). Wins over its group above; with only a chance it keeps the group's stack size.",
       "default": {},
       "maxItems": 200,
-      "value": { "type": "number", "min": 0, "max": 100 }
+      "value": {
+        "type": "text"
+      }
     }
   }
 }
