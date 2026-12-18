@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "settings": {
     "currency": {
       "type": "group",
@@ -13,13 +13,28 @@
           "max": 100,
           "step": 1,
           "label": "Chance (%)",
-          "description": "Chance in % that each dropped currency gets the stack size below. 0 = off (untouched)."
+          "description": "Chance in % that each dropped currency gets the stack size below. 0 = off (untouched).",
+          "when": {
+            "mode": "full"
+          }
+        },
+        "fixedChance": {
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Chance (%)",
+          "description": "Chance in % that each dropped currency gets the stack size below. 0 = off (untouched).",
+          "when": {
+            "mode": "fixed"
+          }
         },
         "mode": {
           "type": "choice",
           "default": "full",
           "label": "Stack size",
-          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack.",
+          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack. Random needs no chance: every drop gets a random amount.",
           "options": [
             {
               "value": "full",
@@ -75,13 +90,28 @@
           "max": 100,
           "step": 1,
           "label": "Chance (%)",
-          "description": "Chance in % that each dropped divination card gets the stack size below. 0 = off (untouched)."
+          "description": "Chance in % that each dropped divination card gets the stack size below. 0 = off (untouched).",
+          "when": {
+            "mode": "full"
+          }
+        },
+        "fixedChance": {
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Chance (%)",
+          "description": "Chance in % that each dropped divination card gets the stack size below. 0 = off (untouched).",
+          "when": {
+            "mode": "fixed"
+          }
         },
         "mode": {
           "type": "choice",
           "default": "full",
           "label": "Stack size",
-          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack.",
+          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack. Random needs no chance: every drop gets a random amount.",
           "options": [
             {
               "value": "full",
@@ -137,13 +167,28 @@
           "max": 100,
           "step": 1,
           "label": "Chance (%)",
-          "description": "Chance in % that each dropped scarab, Delirium, Breach or Legion item gets the stack size below. 0 = off (untouched)."
+          "description": "Chance in % that each dropped scarab, Delirium, Breach or Legion item gets the stack size below. 0 = off (untouched).",
+          "when": {
+            "mode": "full"
+          }
+        },
+        "fixedChance": {
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Chance (%)",
+          "description": "Chance in % that each dropped scarab, Delirium, Breach or Legion item gets the stack size below. 0 = off (untouched).",
+          "when": {
+            "mode": "fixed"
+          }
         },
         "mode": {
           "type": "choice",
           "default": "full",
           "label": "Stack size",
-          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack.",
+          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack. Random needs no chance: every drop gets a random amount.",
           "options": [
             {
               "value": "full",
@@ -199,13 +244,28 @@
           "max": 100,
           "step": 1,
           "label": "Chance (%)",
-          "description": "Chance in % that each dropped map fragment gets the stack size below. 0 = off (untouched)."
+          "description": "Chance in % that each dropped map fragment gets the stack size below. 0 = off (untouched).",
+          "when": {
+            "mode": "full"
+          }
+        },
+        "fixedChance": {
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Chance (%)",
+          "description": "Chance in % that each dropped map fragment gets the stack size below. 0 = off (untouched).",
+          "when": {
+            "mode": "fixed"
+          }
         },
         "mode": {
           "type": "choice",
           "default": "full",
           "label": "Stack size",
-          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack.",
+          "description": "Full = the item's max stack. Fixed = an exact amount. Random = a random amount between a min and a max. Never above the item's max stack. Random needs no chance: every drop gets a random amount.",
           "options": [
             {
               "value": "full",
@@ -261,13 +321,16 @@
           "max": 100,
           "step": 1,
           "label": "Chance (%)",
-          "description": "Chance in % that each gold drop is replaced by the amount below. 0 = off (untouched)."
+          "description": "Chance in % that each gold drop is replaced by the amount below. 0 = off (untouched).",
+          "when": {
+            "mode": "fixed"
+          }
         },
         "mode": {
           "type": "choice",
           "default": "fixed",
           "label": "Amount",
-          "description": "Fixed = an exact amount. Random = a random amount between a min and a max.",
+          "description": "Fixed = an exact amount. Random = a random amount between a min and a max. Random needs no chance: every drop gets a random amount.",
           "options": [
             {
               "value": "fixed",
@@ -304,6 +367,67 @@
           },
           "label": "Gold min / max",
           "description": "Random gold per drop between these two."
+        }
+      }
+    },
+    "azurite": {
+      "type": "group",
+      "label": "Azurite",
+      "description": "Delve azurite. It is not a ground item: the rule applies to each pickup (one or a few shards), and never gives less than the game did.",
+      "settings": {
+        "chance": {
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "Chance (%)",
+          "description": "Chance in % that an azurite pickup gets the amount below. 0 = off.",
+          "when": {
+            "mode": "fixed"
+          }
+        },
+        "mode": {
+          "type": "choice",
+          "default": "fixed",
+          "label": "Amount",
+          "description": "Fixed = an exact amount per pickup. Random = between a min and a max (needs no chance).",
+          "options": [
+            {
+              "value": "fixed",
+              "label": "Fixed amount"
+            },
+            {
+              "value": "random",
+              "label": "Random between min and max"
+            }
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "default": 20,
+          "min": 1,
+          "max": 2000000000,
+          "when": {
+            "mode": "fixed"
+          },
+          "label": "Amount",
+          "description": "Azurite given by a changed pickup."
+        },
+        "range": {
+          "type": "range",
+          "of": "integer",
+          "default": [
+            10,
+            50
+          ],
+          "min": 1,
+          "max": 2000000000,
+          "when": {
+            "mode": "random"
+          },
+          "label": "Min and max",
+          "description": "Azurite given by a pickup."
         }
       }
     },

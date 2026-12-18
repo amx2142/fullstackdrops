@@ -1,9 +1,9 @@
 {
   "id": "fullstackdrops",
   "name": "Full Stack Drops",
-  "description": "Per-category chance for dropped currency, cards, fragments, scarabs, Delirium, Breach and Legion items to be a full, fixed or random stack; plus a custom gold drop amount.",
+  "description": "Per-category chance for dropped currency, cards, fragments, scarabs, Delirium, Breach and Legion items to be a full, fixed or random stack; plus custom gold and Delve Azurite amounts.",
   "author": "amx2142",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "compatibleClientVersions": [
     "0.8.0-beta",
     "0.9.1-beta"

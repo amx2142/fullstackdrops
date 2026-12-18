@@ -36,9 +36,12 @@ public sealed class FullStackDropsMod : IMod
     private static Rule ReadRule(JsonObject? g, string defaultMode)
     {
         var range = g?["range"] as JsonArray;
+        string mode = NormMode(g?["mode"] is JsonValue mv && mv.TryGetValue<string>(out string? s) ? s : defaultMode);
+        // Random applies to every drop; per-item text rules still carry their own chance.
+        double chance = mode == "random" ? 100 : Num((mode == "fixed" ? g?["fixedChance"] : null) ?? g?["chance"], 0);
         return new(
-            Math.Clamp(Num(g?["chance"], 0), 0, 100) / 100,
-            NormMode(g?["mode"] is JsonValue mv && mv.TryGetValue<string>(out string? s) ? s : defaultMode),
+            Math.Clamp(chance, 0, 100) / 100,
+            mode,
             (long)Num(g?["count"], 10),
             range is { Count: 2 } ? (long)Num(range[0], 1) : 1,
             range is { Count: 2 } ? (long)Num(range[1], 0) : 0);
@@ -66,8 +69,6 @@ public sealed class FullStackDropsMod : IMod
         };
     }
 
-    private static T Like<T>(T _, long value) => (T)Convert.ChangeType(value, typeof(T));
-
     public void Load(IModContext mod)
     {
         var settings = mod.Settings<JsonObject>();
@@ -91,29 +92,77 @@ public sealed class FullStackDropsMod : IMod
             }
         mod.Log($"Full Stack Drops: {overrides.Count} per-item rule(s).");
 
-        GameEvents.Drops.Add(mod.Manifest.Id, drops =>
-            drops.Changes.Add((drop, rng) =>
+        HookAzurite(mod, ReadRule(settings["azurite"] as JsonObject, "fixed"));
+
+        // Every new loot item passes this once on its way to the ground (monsters, chests, league rewards),
+        // never one a player put down. Some rewards are prepared twice, so results are remembered.
+        var done = new System.Runtime.CompilerServices.ConditionalWeakTable<object, object>();
+        GameEvents.GroundItemPreparing.Add(mod.Manifest.Id, (_, item) =>
+        {
+            if (done.TryGetValue(item, out var _prior)) return item;
+            var result = item;
+            if (Program.Items.ByHash(item.TypeHash) is { Quest: null } type && Category(type.Id, type.Class) is { } cat)
             {
-                var type = drop.Type;
-                if (type.Quest is not null || Category(type.Id, type.Class) is not { } cat) return [drop];
                 bool gold = cat == "gold";
-                if (!gold && (!type.Stackable || type.MaxStack < 2)) return [drop];
-
                 var rule = overrides.TryGetValue(type.Id, out var o) ? o : rules[cat];
-                if (rule.Chance <= 0 || rng.NextDouble() >= rule.Chance) return [drop];
-
-                long top = gold ? int.MaxValue : type.MaxStack;
-                long lo = Math.Clamp(rule.Min, 1, top);
-                long hi = rule.Max <= 0 ? top : Math.Clamp(rule.Max, 1, top);
-                if (hi < lo) (lo, hi) = (hi, lo);
-                long amount = rule.Mode switch
+                if ((gold || (type.Stackable && type.MaxStack >= 2)) && rule.Chance > 0 && Random.Shared.NextDouble() < rule.Chance)
                 {
-                    "fixed" => rule.Count,
-                    "random" => lo + Math.Min((long)(rng.NextDouble() * (hi - lo + 1)), hi - lo),
-                    _ => top,
-                };
-                amount = Math.Clamp(amount, 1, top);
-                return [drop with { Item = drop.Item with { StackSize = Like(type.MaxStack, amount) } }];
-            }));
+                    long top = gold ? ushort.MaxValue : type.MaxStack;
+                    long lo = Math.Clamp(rule.Min, 1, top);
+                    long hi = rule.Max <= 0 ? top : Math.Clamp(rule.Max, 1, top);
+                    if (hi < lo) (lo, hi) = (hi, lo);
+                    long amount = rule.Mode switch
+                    {
+                        "fixed" => rule.Count,
+                        "random" => Random.Shared.NextInt64(lo, hi + 1),
+                        _ => top,
+                    };
+                    // Never take items away from a stack (league hauls can be large); gold is set as asked.
+                    amount = Math.Clamp(amount, gold ? 1 : item.StackSize, Math.Max(top, gold ? 1 : item.StackSize));
+                    result = item with { StackSize = (ushort)amount };
+                }
+            }
+            done.AddOrUpdate(result, result);
+            return result;
+        });
     }
+
+    // Azurite never lies on the ground as an item and has no event, so the mod watches the Delve balance and
+    // tops up each gain. Keyed by account and league, like the balance itself.
+    private static void HookAzurite(IModContext mod, Rule rule)
+    {
+        mod.Log($"Full Stack Drops: azurite {rule.Chance:P0}");
+        if (rule.Chance <= 0) return;
+        var seen = new System.Collections.Concurrent.ConcurrentDictionary<string, (string? Text, long Balance)>();
+        GameEvents.AreaTick.Add(mod.Manifest.Id, entered => async (player, seconds) =>
+        {
+            var account = Program.WorldOf(player).AccountData;
+            string key = $"{player.Character.Account ?? player.Character.Name}|{player.Character.League}";
+            string? text = account.Get("delve");
+            bool known = seen.TryGetValue(key, out var last);
+            if (known && last.Text == text) return;
+            long balance = Balance(text);
+            seen[key] = (text, balance);
+            long gain = balance - last.Balance;
+            if (!known || gain <= 0 || Random.Shared.NextDouble() >= rule.Chance) return;
+
+            long lo = Math.Max(1, rule.Min), hi = Math.Max(lo, rule.Max);
+            long amount = rule.Mode == "random" ? Random.Shared.NextInt64(lo, hi + 1) : rule.Count;
+            if (amount <= gain) return;
+            long total = Math.Min(uint.MaxValue, last.Balance + amount);
+            bool changed = account.Change("delve", current =>
+            {
+                if (current != text || JsonNode.Parse(current!) is not JsonObject delve) return null;
+                delve["Azurite"] = (uint)total;
+                return delve.ToJsonString();
+            });
+            if (!changed) return;
+            seen[key] = (account.Get("delve"), total);
+            await Program.PlayerOf(player).Send(GameServer.Core.Protocol.Instance.InstanceDelve.AzuriteChanged((uint)total),
+                $"Full Stack Drops: azurite +{total - balance}");
+        });
+    }
+
+    private static long Balance(string? delve) =>
+        delve is not null && JsonNode.Parse(delve) is JsonObject o ? (long)Num(o["Azurite"], 0) : 0;
 }
