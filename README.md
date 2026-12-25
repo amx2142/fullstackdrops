@@ -3,7 +3,7 @@
 A LocalExile server mod. Each stackable item that drops on the ground (monsters, chests, strongboxes, league rewards) has a configurable chance to get a bigger stack: a full stack, an exact amount, or a random amount. It also lets you set the amount of gold a gold drop gives, and the Azurite you get in Delve.
 The roll is per item, so out of 5 drops anywhere from 0 to 5 can be changed.
 
-Tested on LocalExile 0.8.0-beta and 0.9.1-beta.
+Tested on LocalExile 0.8.0-beta, 0.9.1-beta and 0.10.0-beta.
 
 ## Settings
 
@@ -38,6 +38,10 @@ Flasks and quest items are never touched.
 Extract the release ZIP into `Mods/Binaries/fullstackdrops/` and restart the server.
 
 ## Changelog
+
+### 1.2.1
+
+- Marked compatible with LocalExile 0.10.0-beta.
 
 ### 1.2.0
 - *Random* no longer needs a chance: every drop gets a random amount. **Gold** set to *Random* now changes every gold drop.
